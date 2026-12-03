@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+motor_control_squeegee/calibration.json
+*.tmp
+rl_sweep/runs/
+*.mp4
+*.zip
+*.exe
+.DS_Store

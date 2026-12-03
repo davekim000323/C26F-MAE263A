@@ -1,0 +1,56 @@
+{
+  "port": null,
+  "baud": 57600,
+  "joints": {
+    "joint1": {
+      "id": 3
+    },
+    "joint2": {
+      "id": 5
+    },
+    "joint3": {
+      "id": 2
+    },
+    "joint4": {
+      "id": 1
+    }
+  },
+  "gripper": {
+    "enabled": false,
+    "id": 6,
+    "torque_percent": 35,
+    "speed": 100
+  },
+  "default_speed_deg_s": 15,
+  "max_speed_deg_s": 45,
+  "pwm_percent": 70,
+  "max_start_temp_c": 60,
+  "geometry_mm": {
+    "d1": 107.92,
+    "a1": 37.4,
+    "a2": 75.0,
+    "a3": 80.0,
+    "G": 90.0
+  },
+  "min_tip_z_mm": 5,
+  "min_joint_z_mm": 30,
+  "task": {
+    "pick": [
+      120,
+      -120,
+      10
+    ],
+    "place": [
+      120,
+      120,
+      10
+    ],
+    "hover": 60,
+    "place_wrist_deg": 15
+  },
+  "tool_offset_deg": 0.0,
+  "tool_note": "New arm 2026-12-03. G = joint 4 axis to squeegee edge (45 mm holder + 45 mm blade).",
+  "id_note": "Demo arm wiring checked by hand 2026-12-03. Base = ID 3, shoulder = ID 5, elbow = ID 2, wrist = ID 1. Gripper unused (ID 6).",
+  "wrist_axis": "parallel",
+  "wrist_note": "lateral = original arm, joint 4 axis perpendicular to joints 2 and 3. parallel = Devin rotated wrist."
+}

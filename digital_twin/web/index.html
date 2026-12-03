@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arm digital twin</title>
+<style>
+  /* Palette and type follow the RTJ bench GUI (f3_style.py) */
+  :root {
+    --orange: #F26B21; --amber: #F7A541; --red: #D7262E; --oxblood: #7A1515; --black: #000;
+    --graphite: #6E6862; --stone: #F2EFEB; --line: #E2DDD7; --white: #fff; --green: #2E7D4F;
+    --scene: #2A2522;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--white); color: var(--black);
+    font: 14px/1.35 Inter, -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  #app { display: grid; grid-template-rows: 54px 1fr; height: 100vh; }
+  header { background: linear-gradient(90deg, var(--black), var(--oxblood)); border-bottom: 3px solid var(--orange);
+    display: flex; align-items: center; justify-content: center; position: relative; }
+  header h1 { color: #fff; margin: 0; font-size: 28px; font-weight: 700; letter-spacing: .5px; }
+  header .tag { position: absolute; right: 16px; color: #fff; font-size: 12px; opacity: .85; }
+  main { display: grid; grid-template-columns: minmax(0, 40fr) minmax(0, 32fr) minmax(300px, 24fr); gap: 12px; padding: 12px; min-height: 0; }
+  .col { display: flex; flex-direction: column; gap: 10px; min-height: 0; min-width: 0; }
+  .frame { border: 1px solid var(--black); border-radius: 6px; background: var(--white); }
+
+  /* left: scene + joint cards */
+  #view { position: relative; flex: 1; min-height: 0; border-radius: 6px; overflow: hidden; background: var(--scene); }
+  #view canvas { display: block; }
+  .tabs { position: absolute; left: 12px; top: 12px; display: flex; z-index: 2; }
+  .tabs button { background: var(--orange); color: #fff; border: 0; padding: 4px 12px; font: 600 13px Inter, sans-serif; cursor: pointer; opacity: .55; }
+  .tabs button.sel { opacity: 1; }
+  #sceneInfo { position: absolute; right: 14px; top: 12px; color: #fff; font-size: 13px; text-align: right; pointer-events: none; }
+  #bigVal { position: absolute; left: 14px; bottom: 10px; color: #fff; font-size: 30px; font-weight: 700; pointer-events: none; }
+  #bigSub { position: absolute; right: 14px; bottom: 14px; color: #fff; font-size: 13px; font-style: italic; opacity: .9; pointer-events: none; text-align: right; max-width: 60%; }
+  #cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; height: 168px; }
+  .card { padding: 10px 10px 8px; text-align: center; display: flex; flex-direction: column; }
+  .card h3 { margin: 0 0 4px; font-size: 15px; font-weight: 700; }
+  .card .v { font-size: 24px; font-weight: 700; }
+  .card .s { color: var(--graphite); font-size: 12px; font-style: italic; margin-bottom: 6px; }
+  .card input[type=range] { width: 100%; accent-color: var(--orange); }
+  .card .lim { display: flex; justify-content: space-between; color: var(--graphite); font-size: 11px; }
+
+  /* middle: plots */
+  #plots { flex: 1; padding: 8px 10px; display: grid; grid-template-rows: repeat(4, 1fr); gap: 4px; min-height: 0; }
+  .plot { position: relative; min-height: 0; }
+  .plot canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  /* right: control cards */
+  .panel { padding: 12px 14px; }
+  .panel h2 { text-align: center; margin: 0 0 10px; font-size: 18px; font-weight: 700; }
+  .seg { display: flex; border: 1px solid var(--black); border-radius: 14px; overflow: hidden; margin-bottom: 10px; }
+  .seg button { flex: 1; border: 0; border-radius: 0; background: transparent; min-height: 28px; font-weight: 600; }
+  .seg button.sel { background: var(--black); color: #fff; }
+  .kv { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .kv label { color: var(--graphite); }
+  .kv input[type=text], .kv input:not([type]) { border: 1px solid var(--line); border-radius: 4px; padding: 5px 8px; text-align: center; font: 600 14px Inter, sans-serif; width: 100%; }
+  .kv .orange { color: var(--orange); font-size: 20px; font-weight: 700; text-align: right; }
+  button { font: 600 14px Inter, -apple-system, sans-serif; background: transparent; color: var(--black);
+    border: 1px solid var(--black); border-radius: 14px; min-height: 30px; padding: 0 12px; cursor: pointer; }
+  button:hover { background: var(--stone); }
+  button:disabled { color: #B9B2AB; border-color: #D8D2CB; cursor: not-allowed; background: transparent; }
+  button.dark { background: var(--black); color: #fff; }
+  button.dark:disabled { background: #D8D2CB; border-color: #D8D2CB; color: #fff; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .note { color: var(--graphite); font-size: 12px; margin: 8px 0 0; }
+  #wps { font-size: 12px; color: var(--graphite); margin-top: 8px; min-height: 16px; }
+  label.chk { display: flex; gap: 6px; align-items: center; color: var(--graphite); font-size: 13px; margin-bottom: 8px; }
+  input[type=range] { accent-color: var(--orange); }
+  #events { flex: 1; min-height: 80px; overflow: hidden; display: flex; flex-direction: column; }
+  #log { font-size: 12px; overflow-y: auto; flex: 1; white-space: pre-wrap; }
+  #log .error { color: var(--red); } #log .good { color: var(--green); }
+  #error { color: var(--red); font-size: 12px; margin-top: 6px; }
+  .stopRow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stopRow button { min-height: 44px; border-radius: 6px; font-size: 15px; }
+  #estop { background: var(--red); border-color: var(--red); color: #fff; font-weight: 800; }
+  #modal { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; align-items: center; justify-content: center; z-index: 9; }
+  #modal.open { display: flex; }
+  #modal .box { width: 440px; background: #fff; border: 2px solid var(--red); border-radius: 8px; padding: 18px; }
+  #modal p { margin: 0 0 12px; } #modal input { width: 100%; margin-bottom: 12px; font-size: 16px; padding: 8px; border: 1px solid var(--black); border-radius: 4px; }
+  details summary { cursor: pointer; font-weight: 700; margin-bottom: 8px; }
+  .grid5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+  .grid5 small { color: var(--graphite); font-size: 11px; display: block; text-align: center; }
+  .grid5 input { width: 100%; border: 1px solid var(--line); border-radius: 4px; padding: 3px; text-align: center; font: 12px Inter, sans-serif; }
+</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+</head>
+<body>
+<div id="app">
+  <header><h1>Arm Digital Twin</h1><span class="tag" id="headTag">MAE 263A squeegee arm</span></header>
+  <main>
+    <!-- left: 3D scene and joint cards -->
+    <div class="col">
+      <div id="view">
+        <div class="tabs"><button id="tabCad" class="sel">CAD</button><button id="tabTop">Top</button><button id="tabSide">Side</button></div>
+        <div id="sceneInfo"></div>
+        <div id="bigVal"></div>
+        <div id="bigSub">Click the table to move there. Shift-click adds waypoints.</div>
+      </div>
+      <div id="cards"></div>
+    </div>
+
+    <!-- middle: plots -->
+    <div class="col">
+      <div class="frame" id="plots">
+        <div class="plot"><canvas id="pAngle"></canvas></div>
+        <div class="plot"><canvas id="pSpeed"></canvas></div>
+        <div class="plot"><canvas id="pHeight"></canvas></div>
+        <div class="plot"><canvas id="pTop"></canvas></div>
+      </div>
+    </div>
+
+    <!-- right: controls -->
+    <div class="col">
+      <div class="frame panel" id="targetPanel">
+        <h2>Target</h2>
+        <div class="seg" id="modeSeg">
+          <button data-m="hop" class="sel">Hop</button><button data-m="line">Line</button><button data-m="joint">Joint</button><button data-m="cube">Cube</button>
+        </div>
+        <div class="seg" id="cubeSeg" style="display:none;margin-top:6px">
+          <button data-p="rl" class="sel">RL policy</button><button data-p="scripted">Scripted IK</button>
+        </div>
+        <div id="cubeBox" style="display:none;margin-top:6px">
+          <div class="seg" id="pickSeg">
+            <button data-k="cube" class="sel">Set cube</button><button data-k="goal">Set goal</button><button data-k="home">No goal (home)</button>
+          </div>
+          <div class="kv"><label>Cube x, y (mm)</label><span><input id="cx" style="width:70px"> <input id="cy" style="width:70px"></span></div>
+          <div class="kv"><label>Goal x, y (mm)</label><span><input id="gx" style="width:70px" placeholder="home"> <input id="gy" style="width:70px" placeholder="home"></span></div>
+        </div>
+        <div class="kv"><label>Blade height</label><input id="tz" value="1.0"></div>
+        <label class="chk"><input type="checkbox" id="auto" checked> Move on click</label>
+        <div class="two"><button id="run" class="dark">Run</button><button id="clear">Clear</button></div>
+        <div id="wps"></div>
+      </div>
+
+      <div class="frame panel" id="motionPanel">
+        <h2>Motion</h2>
+        <div class="three" style="margin-bottom:10px"><button id="sweep">Sweep</button><button id="square">Square</button><button id="home">Home</button></div>
+        <div style="margin-bottom:10px"><button id="autoSweep" style="width:100%">Auto sweep (runs until STOP)</button></div>
+        <div class="kv"><label>Speed</label><span class="orange" id="speedVal"></span></div>
+        <input id="speed" type="range" min="1" max="45" step="1" style="width:100%">
+        <div class="two" style="margin-top:8px"><button id="moveJoints">Move to sliders</button><button id="syncSliders">Reset sliders</button></div>
+        <p class="note" id="limitsHint"></p>
+      </div>
+
+      <div class="frame panel">
+        <h2>Arm</h2>
+        <div class="seg" id="armSeg"><button id="toSim" class="sel">Simulation</button><button id="toHw">Real arm</button></div>
+        <div class="kv"><label>Torque</label><button id="torqueOn">Torque on</button></div>
+        <details>
+          <summary>Settings</summary>
+          <div class="kv"><label>Tip floor, mm</label><input id="clear_mm"></div>
+          <div class="two" style="margin-bottom:8px"><button id="setClear">Set floor</button><button id="setGeo">Set geometry</button></div>
+          <div class="grid5" id="geo"></div>
+          <p class="note">Geometry changes the simulated arm only. The real arm uses config.json.</p>
+        </details>
+      </div>
+
+      <div class="frame panel" id="calPanel">
+        <h2>Calibrate</h2>
+        <div id="calIdle"><button id="calStart" class="dark" style="width:100%">Calibrate the real arm</button>
+          <p class="note">Torque stays off the whole time. One person holds the arm. The picture shows the pose to set for each step.</p></div>
+        <div id="calRun" style="display:none">
+          <div class="note" id="calStep"></div>
+          <div id="calTitle" style="font-weight:700;font-size:17px;margin:4px 0 6px;color:var(--orange)"></div>
+          <div id="calText" style="font-size:13px;margin-bottom:6px"></div>
+          <div id="calLive" class="note" style="margin:0 0 8px;font-variant-numeric:tabular-nums"></div>
+          <div class="three"><button id="calBack">Back</button><button id="calCap" class="dark">Capture</button><button id="calCancel">Cancel</button></div>
+          <button id="calSave" class="dark" style="width:100%;margin-top:8px;display:none">Save calibration</button>
+        </div>
+      </div>
+
+      <div class="frame panel" id="events">
+        <h2>Events</h2>
+        <div id="log"></div>
+        <div id="error"></div>
+      </div>
+
+      <div class="stopRow">
+        <button id="stop">STOP [Space]</button>
+        <button id="estop">E-STOP [Esc]</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div id="modal"><div class="box">
+  <p id="mText"></p>
+  <input id="mInput" autocomplete="off">
+  <div class="two"><button id="mOk" class="dark">Confirm</button><button id="mCancel">Cancel</button></div>
+</div></div>
+
+<script type="module" src="./twin.js?v=1203d"></script>
+</body>
+</html>

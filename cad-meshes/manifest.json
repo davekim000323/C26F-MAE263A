@@ -1,0 +1,65 @@
+{
+ "source": "Devin Robot_Arm_Assem (GitHub main 2026-12-02 16:30) via Fusion, our baseClamp_v5 + cap v4, procedural squeegee blade (100 x 45 mm out, speed-bump profile)",
+ "units": "mm",
+ "frame": "Z up, joint-1 axis through origin, X toward the shoulder axis at the CAD pose, table top (flat plate, no holes) at z = -10",
+ "pose_note": "Meshes are posed at the CAD pose TH0. Animate each group by rotating about its joint by (q - TH0).",
+ "TH0_dh_rad": [
+  0.0,
+  0.43224,
+  0.21838,
+  -1.15821
+ ],
+ "G_mm": 90.0,
+ "tool_offset_deg": 0.0,
+ "joints": {
+  "1": {
+   "point": [
+    0,
+    0,
+    0
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ]
+  },
+  "2": {
+   "point": [
+    37.41,
+    0.0,
+    97.91
+   ],
+   "axis": [
+    0,
+    -1,
+    0
+   ]
+  },
+  "3": {
+   "point": [
+    105.51,
+    0.0,
+    129.32
+   ],
+   "axis": [
+    0,
+    -1,
+    0
+   ]
+  },
+  "4": {
+   "point": [
+    169.16,
+    0.0,
+    177.78
+   ],
+   "axis": [
+    0,
+    -1,
+    0
+   ]
+  }
+ },
+ "file_naming": "g<group>_<name>.stl, group 0 fixed, k rides after joint k"
+}

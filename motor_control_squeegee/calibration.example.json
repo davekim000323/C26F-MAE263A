@@ -1,0 +1,8 @@
+{
+  "joints": {
+    "joint1": {"zero": 1860, "direction": 1, "min_deg": -90.0, "max_deg": 90.0},
+    "joint2": {"zero": 3754, "direction": 1, "min_deg": -90.0, "max_deg": 90.0},
+    "joint3": {"zero": 2519, "direction": 1, "min_deg": -90.0, "max_deg": 90.0},
+    "joint4": {"zero": 6346, "direction": 1, "min_deg": -90.0, "max_deg": 90.0}
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "port": 8263,
+  "table_clearance_mm": 0.5,
+  "contact_z_mm": 1.0,
+  "sim_speed_deg_s": 30,
+  "hardware_start_speed_deg_s": 5,
+  "deadman_s": 1.0,
+  "max_lag_deg": 12.0,
+  "lag_time_s": 0.4,
+  "square": {
+    "center": [
+      158,
+      0
+    ],
+    "side": 20,
+    "pitch": -90,
+    "hover": 15
+  },
+  "sweep": {
+    "radius": 160,
+    "half_angle_deg": 35,
+    "step_deg": 5,
+    "cycles": 2,
+    "pitch": -90,
+    "hover": 30
+  },
+  "hop_mm": 25,
+  "sim_geometry_mm": {
+    "d1": 107.92,
+    "a1": 37.4,
+    "a2": 75.0,
+    "a3": 80.0,
+    "G": 90.0
+  },
+  "sim_tool_offset_deg": 0.0,
+  "cad": {
+    "mesh_dir": "../cad-meshes/arm",
+    "pose_dh_deg": [
+      0.0,
+      24.766,
+      12.512,
+      -66.361
+    ],
+    "joints_mm": {
+      "2": [
+        37.41,
+        0.0,
+        97.91
+      ],
+      "3": [
+        105.51,
+        0.0,
+        129.32
+      ],
+      "4": [
+        169.16,
+        0.0,
+        177.78
+      ]
+    },
+    "table_z_mm": -10.0
+  },
+  "wrist_axis": "parallel",
+  "profile_note": "Rotated wrist arm (Devin, J4 parallel to J2/J3), 2026-12-03. For the original lateral wrist set wrist_axis lateral here and in config.json.",
+  "auto": {
+    "speed_deg_s": 30,
+    "hover": 20,
+    "pitch": -90,
+    "arc_half_deg": 35,
+    "angles_deg": [
+      0,
+      25,
+      -25,
+      12,
+      -12,
+      35,
+      -35
+    ]
+  }
+}
